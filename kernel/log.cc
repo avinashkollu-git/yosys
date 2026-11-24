@@ -195,6 +195,12 @@ void LogManager::logv_string(LogSeverity severity, LogSourceLocation src, std::s
 		str_in = str_in.substr(remove_leading);
 	}
 
+	// Add script file location to errors -> `a/b/c.ys:14: ERROR: Module `top' not found!`
+	if ((severity == LogSeverity::Error || severity == LogSeverity::NonFatalError) &&
+	    src.filename.empty() && !Frontend::current_script_filename.empty()) {
+		src = LogSourceLocation(Frontend::current_script_filename, Frontend::current_script_lineno);
+	}
+
 	std::string loc = !src.filename.empty() ? stringf("%s:%d: ", src.filename, src.start_line) : "";
 	std::string str = stringf("%s%s%s",loc,prefix,str_in);
 
